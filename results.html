@@ -38,22 +38,17 @@ const $=id=>document.getElementById(id);
 function el(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
 (async()=>{
   const p=new URLSearchParams(location.search), get=k=>(p.get(k)||"").trim();
-  const q=get("q"), zilla=get("zilla"), upazila=get("upazila");
-    const city=get("city");
+  const q=get("q"), zilla=get("zilla"), upazila=get("upazila"), city=get("city");
   const districts={"Dhaka North":["Dhaka"],"Dhaka South":["Dhaka"],Chattogram:["Chattogram","Chittagong"],Barishal:["Barishal","Barisal"],Cumilla:["Cumilla","Comilla"],Bogura:["Bogura","Bogra"]};
   const inCity=a=>!city||(districts[city]||[city]).includes(a.split(", ").pop());
-  
   if(!q&&!zilla&&!city){$("list").textContent="Go back and choose a city or zilla, or enter a place name.";return}
-
-
-  
   $("title").textContent=`Reports for “${[q,upazila,zilla,city].filter(Boolean).join(", ")}”`;
   try{
     const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
     const {data,error}=await db.from("reports").select("*").eq("status","approved").order("created_at",{ascending:false}).limit(1000);
     if(error)throw error;
     const shown=data.filter(r=>(r.place+" "+r.area).toLowerCase().includes(q.toLowerCase())
-      &&inCity(r.area)&&(!zilla||
+      &&inCity(r.area)&&(!zilla||r.area.endsWith(", "+zilla))&&(!upazila||r.area.startsWith(upazila+", ")));
     if(!shown.length){$("list").textContent="No crime or accident reports found for this place on SafeRoute. This does not guarantee it is safe, so stay alert.";return}
     $("list").replaceChildren(el("p",`${shown.length} report(s) found.`),...shown.map(r=>{
       const a=el("article","");
