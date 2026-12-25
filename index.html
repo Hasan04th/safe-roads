@@ -39,12 +39,12 @@ small,.note{color:var(--mute)}
 <button id="send" disabled>Post report</button>
 <p id="msg" role="status" class="note">Connecting…</p>
 <p class="note">Reports appear after an admin approves them. Don’t name or accuse any person. In an emergency in Bangladesh, call 999.</p>
-</form>
 <form action="results.html" method="get">
 <h2>Check a place</h2>
+<label>City corporation<select name="city"><option value="">All cities</option><option>Dhaka North</option><option>Dhaka South</option><option>Chattogram</option><option>Khulna</option><option>Rajshahi</option><option>Sylhet</option><option>Barishal</option><option>Rangpur</option><option>Cumilla</option><option>Narayanganj</option><option>Gazipur</option><option>Mymensingh</option><option>Bogura</option></select></label>
+<label>Road or place name<input name="q" maxlength="100" placeholder="e.g. Mohammadpur"></label>
 <label>Zilla<select id="szilla" name="zilla"><option value="">All zillas</option></select></label>
 <label>Upazila<select id="supazila" name="upazila" disabled><option value="">All upazilas</option></select></label>
-<label>Road or place name<input name="q" maxlength="100" placeholder="e.g. Mohammadpur"></label>
 <button>Search</button>
 </form>
 </main>
