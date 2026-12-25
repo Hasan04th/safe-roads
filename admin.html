@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeRoute Admin</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef0ec;--card:#fff;--ink:#1d2327;--mute:#596269;--line:#cdd2cc;--sign:#ffc814;--red:#b3261e;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171b1e;--card:#2228;--ink:#eef0ec;--mute:#a7b0b5;--line:#3b4347;--red:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171b1e;--card:#222a2e;--ink:#eef0ec;--mute:#a7b0b5;--line:#3b4347;--red:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:var(--sign);color:#1d2327;padding:24px 16px;border-bottom:10px solid;border-image:repeating-linear-gradient(45deg,#1d2327 0 14px,#ffc814 14px 28px) 10}
+header div,main{max-width:900px;margin:auto}
+h1{margin:0;font-size:2.2rem}h2{font-size:1.25rem;margin:0 0 12px}
+main{display:grid;gap:24px;padding:20px 16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+form,article{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+label{display:block;font-weight:600;margin-bottom:10px}
+input,select,textarea,button{width:100%;font:inherit;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);margin-top:3px}
+button{background:var(--sign);color:#1d2327;font-weight:700;cursor:pointer;border:0}
+button:disabled{opacity:.5;cursor:default}
+article{margin-top:12px;border-left:6px solid var(--sign);overflow-wrap:anywhere}
+article.High{border-left-color:var(--red)}article h3{margin:0}article p{margin:6px 0}
+small,.note{color:var(--mute)}
+</style>
+</head>
+<body>
+<header><div><h1>SafeRoute Admin</h1><a href="index.html" style="color:inherit">← Back to home</a></div></header>
+<main style="display:block">
+<form id="login"><label>Email<input name="email" type="email" required></label>
+<label>Password<input name="password" type="password" required></label><button>Log in</button></form>
+<p id="msg" role="status"></p>
+<section id="panel" hidden><button id="out">Log out</button>
+<h2>Pending reports</h2><div id="list"></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL="https://gvfonqzkhiakapmcqsfr.supabase.co";
+const SUPABASE_KEY="sb_publishable_loX7Z4mUfuWAbjy7GuOb5A_kR0sI60i";
+const $=id=>document.getElementById(id);
+function el(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function show(){
+  const {data:{session}}=await db.auth.getSession();
+  $("login").hidden=!!session;$("panel").hidden=true;
+  if(!session)return;
+  const {data:admin}=await db.from("admins").select("user_id").eq("user_id",session.user.id).maybeSingle();
+  if(!admin){await db.auth.signOut();$("login").hidden=false;$("msg").textContent="This account is not an admin.";return}
+  $("panel").hidden=false;
+  const {data,error}=await db.from("reports").select("*").eq("status","pending").order("created_at");
+  if(error){$("msg").textContent="Couldn’t load reports: "+error.message;return}
+  $("list").replaceChildren(...data.map(card));
+  if(!data.length)$("list").append(el("p","No pending reports."));
+}
+function card(r){
+  const a=el("article","");
+  a.append(el("h3",r.place),el("small",`${r.area}, ${r.type}, ${r.level} severity`),el("p",r.details));
+  for(const [label,status] of [["Approve","approved"],["Reject","rejected"]]){
+    const b=el("button",label);
+    b.onclick=async()=>{
+      b.disabled=true;
+      const {data,error}=await db.from("reports").update({status}).eq("id",r.id).select("id");
+      if(error||!data.length){$("msg").textContent="Update failed.";b.disabled=false;return}
+      $("msg").textContent=`Report ${status}.`;show();
+    };
+    a.append(b);
+  }
+  return a;
+}
+$("login").onsubmit=async e=>{
+  e.preventDefault();$("msg").textContent="";
+  const {error}=await db.auth.signInWithPassword(Object.fromEntries(new FormData(e.target)));
+  if(error){$("msg").textContent=error.message;return}
+  e.target.reset();show();
+};
+$("out").onclick=async()=>{await db.auth.signOut();$("msg").textContent="";show()};
+show();
+</script>
+</body>
+</html>
