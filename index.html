@@ -25,9 +25,16 @@ small,.note{color:var(--mute)}
 </style>
 </head>
 <body>
-<header><div><h1>SafeRoute</h1>Check a road or place before you go, and warn others about what you’ve seen.<br>
-<a href="admin.html" style="display:inline-block;margin-top:12px;padding:8px 16px;background:#1d2327;color:#ffc814;border-radius:6px;text-decoration:none;font-weight:700">Admin Login</a></div></header>
+<header><div><h1>SafeRoute</h1>Check a road or place before you go, and warn others about what you’ve seen.<br><a href="admin.html" style="display:inline-block;margin-top:12px;padding:8px 16px;background:#1d2327;color:#ffc814;border-radius:6px;text-decoration:none;font-weight:700">Admin Login</a></div></header>
 <main>
+<form action="results.html" method="get">
+<h2>Check a place</h2>
+<label>City corporation<select name="city"><option value="">All cities</option><option>Dhaka North</option><option>Dhaka South</option><option>Chattogram</option><option>Khulna</option><option>Rajshahi</option><option>Sylhet</option><option>Barishal</option><option>Rangpur</option><option>Cumilla</option><option>Narayanganj</option><option>Gazipur</option><option>Mymensingh</option><option>Bogura</option></select></label>
+<label>Road or place name<input name="q" maxlength="100" placeholder="e.g. Mohammadpur"></label>
+<label>Zilla<select id="szilla" name="zilla"><option value="">All zillas</option></select></label>
+<label>Upazila<select id="supazila" name="upazila" disabled><option value="">All upazilas</option></select></label>
+<button>Search</button>
+</form>
 <form id="f">
 <h2>Report an unsafe place</h2>
 <label>Road or place name<input name="place" required maxlength="100"></label>
@@ -39,13 +46,6 @@ small,.note{color:var(--mute)}
 <button id="send" disabled>Post report</button>
 <p id="msg" role="status" class="note">Connecting…</p>
 <p class="note">Reports appear after an admin approves them. Don’t name or accuse any person. In an emergency in Bangladesh, call 999.</p>
-<form action="results.html" method="get">
-<h2>Check a place</h2>
-<label>City corporation<select name="city"><option value="">All cities</option><option>Dhaka North</option><option>Dhaka South</option><option>Chattogram</option><option>Khulna</option><option>Rajshahi</option><option>Sylhet</option><option>Barishal</option><option>Rangpur</option><option>Cumilla</option><option>Narayanganj</option><option>Gazipur</option><option>Mymensingh</option><option>Bogura</option></select></label>
-<label>Road or place name<input name="q" maxlength="100" placeholder="e.g. Mohammadpur"></label>
-<label>Zilla<select id="szilla" name="zilla"><option value="">All zillas</option></select></label>
-<label>Upazila<select id="supazila" name="upazila" disabled><option value="">All upazilas</option></select></label>
-<button>Search</button>
 </form>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
